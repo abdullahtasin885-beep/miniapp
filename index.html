@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title id="pageTitle">Bot Market BD</title>
+  <title id="pageTitle">Video Canter</title>
 
   <!-- Telegram WebApp SDK -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -24,17 +24,21 @@
     body.light-theme {
       --bg: #f1f6fd;
       --card-bg: #ffffff;
-      --card-border: rgba(2, 132, 199, 0.12);
+      --card-border: rgba(2, 132, 199, 0.14);
       --text-dark: #0f172a;
       --text-muted: #64748b;
       --header-bg: linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%);
       --dock-bg: rgba(255, 255, 255, 0.96);
-      --dock-border: rgba(2, 132, 199, 0.18);
+      --dock-border: rgba(2, 132, 199, 0.2);
       --dock-text: #64748b;
       --shadow-premium: 0 14px 34px rgba(2, 132, 199, 0.08), 0 2px 8px rgba(0, 0, 0, 0.03);
       --metric-bg: #f8fafc;
       --popup-bg: #ffffff;
       --shape-fill: rgba(2, 132, 199, 0.1);
+      --active-tab-bg: linear-gradient(180deg, rgba(2, 132, 199, 0.14) 0%, rgba(2, 132, 199, 0.04) 100%);
+      --active-tab-border: #0284c7;
+      --active-tab-text: #0284c7;
+      --active-tab-shadow: 0 6px 18px rgba(2, 132, 199, 0.2);
     }
 
     body.dark-theme {
@@ -51,6 +55,10 @@
       --metric-bg: rgba(7, 15, 30, 0.65);
       --popup-bg: #0e1b33;
       --shape-fill: rgba(56, 189, 248, 0.12);
+      --active-tab-bg: linear-gradient(180deg, rgba(56, 189, 248, 0.2) 0%, rgba(2, 132, 199, 0.05) 100%);
+      --active-tab-border: #38bdf8;
+      --active-tab-text: #38bdf8;
+      --active-tab-shadow: 0 6px 20px rgba(56, 189, 248, 0.25);
     }
 
     * {
@@ -65,7 +73,7 @@
       background: var(--bg);
       color: var(--text-dark);
       min-height: 100vh;
-      padding-bottom: 120px;
+      padding-bottom: 125px;
       overflow-x: hidden;
     }
 
@@ -153,25 +161,36 @@
 
     .post-title { font-size: 16px; font-weight: 800; color: var(--text-dark); line-height: 1.45; margin-bottom: 15px; padding: 0 4px; }
 
+    /* ডুয়েল আনলক বাটন কনটেইনার */
+    .dual-btn-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
     .btn-3d {
-      width: 100%; padding: 15px; border-radius: 20px; border: none; font-size: 15px;
+      width: 100%; padding: 13.5px; border-radius: 18px; border: none; font-size: 14px;
       font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px;
       cursor: pointer; text-decoration: none; transition: all 0.15s ease;
     }
     .btn-3d:active { transform: translateY(2px) scale(0.98); }
-    .btn-3d svg { width: 17px; height: 17px; stroke: currentColor; }
+    .btn-3d svg { width: 16px; height: 16px; stroke: currentColor; }
 
-    .btn-locked {
+    .btn-locked-ad {
       background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%); color: #ffffff;
-      box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.4), 0 8px 20px rgba(2, 132, 199, 0.35);
+      box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.35), 0 6px 16px rgba(2, 132, 199, 0.3);
+    }
+    .btn-locked-tk {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%); color: #070f1e;
+      box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.5), 0 6px 16px rgba(56, 189, 248, 0.35);
     }
     .btn-unlocked {
-      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%); color: #070f1e;
-      box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.6), 0 8px 20px rgba(56, 189, 248, 0.4);
+      background: linear-gradient(180deg, #10b981 0%, #059669 100%); color: #ffffff;
+      box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.5), 0 8px 20px rgba(16, 185, 129, 0.35);
     }
     .btn-blue {
       background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%); color: #070f1e;
-      box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.6), 0 8px 20px rgba(56, 189, 248, 0.35);
+      box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.5), 0 8px 20px rgba(56, 189, 248, 0.35);
     }
 
     .profile-hero-card {
@@ -209,29 +228,74 @@
     }
     .metric-icon-square svg { width: 22px; height: 22px; stroke: currentColor; }
 
-    .bottom-fixed-dock { position: fixed; bottom: 14px; left: 16px; right: 16px; z-index: 100; }
+    /* ========================================================
+       ৩ডি ডক বটম বার ও এক্সক্লুসিভ অ্যাক্টিভ মেনু স্টাইল
+       ======================================================== */
+    .bottom-fixed-dock { position: fixed; bottom: 14px; left: 14px; right: 14px; z-index: 100; }
     .glossy-dock-bar {
-      height: 66px; background: var(--dock-bg); backdrop-filter: blur(18px);
-      border-radius: 36px; display: flex; align-items: center; justify-content: space-around;
+      height: 70px; background: var(--dock-bg); backdrop-filter: blur(20px);
+      border-radius: 38px; display: flex; align-items: center; justify-content: space-around;
       padding: 0 10px; box-shadow: var(--shadow-premium); border: 1px solid var(--dock-border);
     }
+    
+    /* সাধারণ মেনু বাটন */
     .dock-tab {
-      flex: 1; height: 50px; border: none; background: transparent; border-radius: 28px;
+      flex: 1; height: 52px; border: 1px solid transparent; background: transparent; border-radius: 26px;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 4px; color: var(--dock-text); cursor: pointer;
+      gap: 3px; color: var(--dock-text); cursor: pointer; transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
     }
-    .dock-tab svg { width: 20px; height: 20px; stroke: currentColor; fill: none; }
+    .dock-tab svg { width: 20px; height: 20px; stroke: currentColor; fill: none; transition: transform 0.2s; }
     .dock-tab span { font-size: 11px; font-weight: 800; text-transform: uppercase; }
-    .dock-tab.active { color: var(--accent-blue); }
 
-    .center-home-tab {
-      position: relative; top: -12px; width: 62px; height: 62px; border-radius: 50%;
-      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%); color: #ffffff !important;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      border: 4px solid var(--card-bg); box-shadow: 0 8px 24px rgba(2, 132, 199, 0.5); cursor: pointer;
+    /* যেকোনো পেজে থাকলে সেই মেনুর আলাদা চোখধাঁধানো স্টাইল */
+    .dock-tab.active {
+      background: var(--active-tab-bg);
+      border-color: var(--active-tab-border);
+      color: var(--active-tab-text);
+      box-shadow: var(--active-tab-shadow);
+      transform: translateY(-3px);
     }
-    .center-home-tab svg { width: 24px; height: 24px; stroke: #ffffff; fill: none; }
-    .center-home-tab span { font-size: 9px; font-weight: 900; letter-spacing: 0.4px; color: #ffffff; }
+    .dock-tab.active svg {
+      transform: scale(1.12);
+    }
+    /* অ্যাক্টিভ ট্যাবের নিচে লাইট ডট মার্কার */
+    .dock-tab.active::after {
+      content: '';
+      position: absolute;
+      bottom: 4px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    /* সেন্ট্রাল হোম বাটন (মাঝে ভাসমান এবং হাইলাইটেড) */
+    .center-home-tab {
+      position: relative; top: -14px; width: 64px; height: 64px; border-radius: 50%;
+      background: linear-gradient(180deg, #1e3a8a 0%, #0c1a36 100%);
+      color: #94a3b8;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      border: 3.5px solid var(--card-bg); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+      cursor: pointer; transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .center-home-tab svg { width: 23px; height: 23px; stroke: currentColor; fill: none; }
+    .center-home-tab span { font-size: 9px; font-weight: 900; letter-spacing: 0.4px; }
+
+    /* হোম পেজে থাকলে সেন্ট্রাল বাটনের আল্ট্রা-প্রিমিয়াম ভাইব্রেন্ট লুক */
+    .center-home-tab.active {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #ffffff !important;
+      border-color: var(--card-bg);
+      box-shadow: 0 10px 28px rgba(2, 132, 199, 0.6), inset 0 2px 2px rgba(255,255,255,0.6);
+      transform: translateY(-5px) scale(1.06);
+      animation: homePulse 2.5s infinite alternate;
+    }
+    @keyframes homePulse {
+      0% { box-shadow: 0 8px 20px rgba(2, 132, 199, 0.5); }
+      100% { box-shadow: 0 12px 32px rgba(56, 189, 248, 0.75); }
+    }
 
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(3, 7, 18, 0.78);
@@ -369,19 +433,22 @@
     </div>
   </section>
 
-  <!-- ৩ডি ডক বটম বার -->
+  <!-- ৩ডি ডক বটম বার (মাঝে হোম ও অ্যাক্টিভ মেনুর আলাদা লুক) -->
   <div class="bottom-fixed-dock">
     <nav class="glossy-dock-bar">
+      <!-- বামে: আর্ন -->
       <button class="dock-tab" id="nav-earn" onclick="switchTab('earn', this)">
         <svg viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
         <span>Earn</span>
       </button>
 
+      <!-- মাঝে: হোম -->
       <button class="center-home-tab active" id="nav-home" onclick="switchTab('home', this)">
         <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
         <span>HOME</span>
       </button>
 
+      <!-- ডানে: প্রোফাইল -->
       <button class="dock-tab" id="nav-profile" onclick="switchTab('profile', this)">
         <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         <span>Profile</span>
@@ -477,7 +544,6 @@
     // লাইভ REST API হ্যান্ডলার
     async function loadData() {
       try {
-        // সেটিংস লোড
         const setRes = await fetch(`${DB_BASE_URL}/settings/config.json`);
         const setD = await setRes.json();
         if (setD) {
@@ -489,14 +555,12 @@
           document.getElementById("earnCoinRewardText").innerText = coinRewardPerAd;
         }
 
-        // ইউজার ব্যালেন্স লোড
         const userRes = await fetch(`${DB_BASE_URL}/users/${tgUser.id}.json`);
         const userD = await userRes.json();
         if (userD) {
           currentCoins = userD.coins || 0;
           currentTotalAds = userD.totalAdsWatched || 0;
         } else {
-          // ইউজার রেজিস্টার
           await fetch(`${DB_BASE_URL}/users/${tgUser.id}.json`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
@@ -514,7 +578,6 @@
         document.getElementById("profileCoinsDisplay").innerText = currentCoins + ".00";
         document.getElementById("profileAdsDisplay").innerText = currentTotalAds + " টি";
 
-        // পোস্টস লোড
         const postRes = await fetch(`${DB_BASE_URL}/posts.json`);
         const postD = await postRes.json();
         const postList = [];
@@ -527,12 +590,12 @@
         renderPosts(postList);
 
       } catch (e) {
-        console.error("User Data fetch error", e);
+        console.error("Data load error", e);
       }
     }
 
     loadData();
-    setInterval(loadData, 8000); // ৮ সেকেন্ড পরপর স্বয়ংক্রিয় লাইভ সিঙ্ক
+    setInterval(loadData, 8000);
 
     function renderPosts(posts) {
       const container = document.getElementById("postsContainer");
@@ -564,6 +627,7 @@
 
         const required = Number(post.requiredAds) || 1;
         const watched = postState.count || 0;
+        const tkPrice = Number(post.unlockPrice) || 10;
 
         return `
           <div class="post-card">
@@ -575,24 +639,64 @@
               </span>
             </div>
             <div class="post-title">${post.title || 'শিরোনাম নেই'}</div>
+
             ${isUnlocked
               ? `<a href="${post.targetUrl}" target="_blank" class="btn-3d btn-unlocked">
                    <svg class="icon-svg" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
                    <span>ভিডিও দেখুন (২৪ ঘণ্টা এক্সেস)</span>
                  </a>`
-              : `<button class="btn-3d btn-locked" onclick="handleAdClick('${post.id}', ${required})">
-                   <svg class="icon-svg" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                   <span>আনলক করতে এড দেখুন (${watched}/${required})</span>
-                 </button>`
+              : `<div class="dual-btn-wrap">
+                   <!-- অপশন ১: এড দেখে আনলক -->
+                   <button class="btn-3d btn-locked-ad" onclick="handleAdClick('${post.id}', ${required})">
+                     <svg class="icon-svg" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                     <span>এড দেখে আনলক (${watched}/${required})</span>
+                   </button>
+                   
+                   <!-- অপশন ২: টাকা দিয়ে সরাসরি আনলক -->
+                   <button class="btn-3d btn-locked-tk" onclick="unlockWithTk('${post.id}', ${tkPrice})">
+                     <svg class="icon-svg" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                     <span>${tkPrice} টাকা দিয়ে ইনস্ট্যান্ট আনলক</span>
+                   </button>
+                 </div>`
             }
           </div>
         `;
       }).join('');
     }
 
+    // টাকা দিয়ে সরাসরি ইনস্ট্যান্ট আনলক
+    async function unlockWithTk(postId, price) {
+      if (currentCoins < price) {
+        openPopup("warning", "অপর্যাপ্ত ব্যালেন্স!", `আপনার ব্যালেন্সে পর্যাপ্ত টাকা নেই। প্রয়োজন: ${price} টাকা। এডস দেখে ব্যালেন্স বাড়ান অথবা এডস দেখে আনলক করুন।`);
+        return;
+      }
+
+      currentCoins -= price;
+      document.getElementById("topCoinsDisplay").innerText = currentCoins;
+      document.getElementById("profileCoinsDisplay").innerText = currentCoins + ".00";
+
+      let postState = userStats[postId] || { count: 0, unlockedAt: null };
+      postState.unlockedAt = Date.now();
+      userStats[postId] = postState;
+      localStorage.setItem("user_ad_state_" + tgUser.id, JSON.stringify(userStats));
+
+      try {
+        await fetch(`${DB_BASE_URL}/users/${tgUser.id}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ coins: currentCoins })
+        });
+        openPopup("unlock", "ভিডিও আনলক সফল!", `${price} টাকা কেটে নেওয়া হয়েছে। ভিডিওটি আগামী ২৪ ঘণ্টার জন্য আনলক থাকবে!`);
+        loadData();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // এডস দেখে আনলক
     function handleAdClick(postId, required) {
       if (typeof window.show_12556368 !== 'function') {
-        openPopup("warning", "বিজ্ঞাপন প্রস্তুত হচ্ছে", "দয়া করে ২ সেকেন্ড পর আবার বাটনটিতে চাপ দিন।");
+        openPopup("warning", "বিজ্ঞাপন প্রস্তুত হচ্ছে", "দয়া করে ২ সেকেন্ড পর আবার চাপ দিন।");
         return;
       }
 
@@ -625,7 +729,7 @@
         localStorage.setItem("user_ad_state_" + tgUser.id, JSON.stringify(userStats));
         loadData();
       }).catch(err => {
-        openPopup("error", "বিজ্ঞাপন বাতিল!", "বিজ্ঞাপনটি সম্পন্ন হয়নি বা কেটে দেওয়া হয়েছে।");
+        openPopup("warning", "বিজ্ঞাপন বাতিল!", "বিজ্ঞাপনটি সম্পন্ন হয়নি বা কেটে দেওয়া হয়েছে।");
       });
     }
 
@@ -655,14 +759,17 @@
         openPopup("coin", "রিওয়ার্ড যুক্ত হয়েছে!", `আপনার ব্যালেন্সে +${coinRewardPerAd} টাকা সফলভাবে যোগ করা হয়েছে।`);
         loadData();
       }).catch(() => {
-        openPopup("error", "বিজ্ঞাপন ত্রুটি", "বিজ্ঞাপন বন্ধ হয়েছে!");
+        openPopup("warning", "বিজ্ঞাপন ত্রুটি", "বিজ্ঞাপন বন্ধ হয়েছে!");
       });
     }
 
+    // পেজ ও অ্যাক্টিভ মেনু ডিজাইন হ্যান্ডলার
     function switchTab(targetTab, btnElement) {
       document.querySelectorAll(".page-section").forEach(p => p.classList.remove("active"));
       document.querySelectorAll(".dock-tab, .center-home-tab").forEach(t => t.classList.remove("active"));
+      
       document.getElementById(targetTab + "Page").classList.add("active");
+      
       if (btnElement) {
         btnElement.classList.add("active");
       }
