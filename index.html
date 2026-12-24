@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title id="pageTitle">Video Canter</title>
+  <title id="pageTitle">VIDEO CANTER</title>
 
   <!-- Telegram WebApp SDK -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -31,14 +31,10 @@
       --dock-bg: rgba(255, 255, 255, 0.96);
       --dock-border: rgba(2, 132, 199, 0.2);
       --dock-text: #64748b;
-      --shadow-premium: 0 14px 34px rgba(2, 132, 199, 0.08), 0 2px 8px rgba(0, 0, 0, 0.03);
+      --shadow-premium: 0 16px 36px rgba(2, 132, 199, 0.09), 0 3px 10px rgba(0, 0, 0, 0.03);
       --metric-bg: #f8fafc;
       --popup-bg: #ffffff;
       --shape-fill: rgba(2, 132, 199, 0.1);
-      --active-tab-bg: linear-gradient(180deg, rgba(2, 132, 199, 0.14) 0%, rgba(2, 132, 199, 0.04) 100%);
-      --active-tab-border: #0284c7;
-      --active-tab-text: #0284c7;
-      --active-tab-shadow: 0 6px 18px rgba(2, 132, 199, 0.2);
     }
 
     body.dark-theme {
@@ -51,14 +47,10 @@
       --dock-bg: rgba(10, 23, 46, 0.96);
       --dock-border: rgba(56, 189, 248, 0.22);
       --dock-text: #94a3b8;
-      --shadow-premium: 0 16px 36px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(2, 132, 199, 0.15);
+      --shadow-premium: 0 18px 40px rgba(0, 0, 0, 0.55), 0 3px 12px rgba(2, 132, 199, 0.15);
       --metric-bg: rgba(7, 15, 30, 0.65);
       --popup-bg: #0e1b33;
       --shape-fill: rgba(56, 189, 248, 0.12);
-      --active-tab-bg: linear-gradient(180deg, rgba(56, 189, 248, 0.2) 0%, rgba(2, 132, 199, 0.05) 100%);
-      --active-tab-border: #38bdf8;
-      --active-tab-text: #38bdf8;
-      --active-tab-shadow: 0 6px 20px rgba(56, 189, 248, 0.25);
     }
 
     * {
@@ -73,7 +65,7 @@
       background: var(--bg);
       color: var(--text-dark);
       min-height: 100vh;
-      padding-bottom: 125px;
+      padding-bottom: 130px;
       overflow-x: hidden;
     }
 
@@ -97,14 +89,20 @@
       position: relative; z-index: 90;
     }
     .header-top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .app-brand { font-size: 20px; font-weight: 900; color: #ffffff; letter-spacing: -0.3px; display: flex; align-items: center; gap: 8px; }
     
-    .brand-mark {
-      width: 26px; height: 26px; border-radius: 8px;
-      background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.4);
+    .app-brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo-emblem {
+      width: 36px; height: 36px; border-radius: 12px;
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      border: 1.5px solid rgba(255, 255, 255, 0.4);
       display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.4);
     }
-    .brand-mark svg { width: 15px; height: 15px; fill: #ffffff; }
+    .brand-logo-emblem svg { width: 20px; height: 20px; stroke: #ffffff; fill: none; }
+    .brand-text {
+      font-size: 19px; font-weight: 900; color: #ffffff; letter-spacing: -0.4px;
+      text-transform: uppercase;
+    }
 
     .theme-toggle-btn {
       background: rgba(255, 255, 255, 0.18); backdrop-filter: blur(10px);
@@ -141,35 +139,60 @@
     .page-section.active { display: block; }
     @keyframes popTab { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
+    /* পোস্ট কার্ড */
     .post-card {
-      background: var(--card-bg); border-radius: 28px; padding: 16px;
-      margin-bottom: 20px; box-shadow: var(--shadow-premium); border: 1px solid var(--card-border);
+      background: var(--card-bg); border-radius: 26px; padding: 16px;
+      margin-bottom: 22px; box-shadow: var(--shadow-premium); border: 1px solid var(--card-border);
+      position: relative;
     }
     .banner-container {
-      width: 100%; height: 195px; border-radius: 22px; overflow: hidden;
+      width: 100%; height: 205px; border-radius: 20px; overflow: hidden;
       background: #070f1e; margin-bottom: 14px; position: relative; border: 1px solid var(--card-border);
     }
     .banner-container img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
+    .banner-overlay-top {
+      position: absolute; top: 10px; left: 10px; right: 10px;
+      display: flex; justify-content: space-between; align-items: center; pointer-events: none;
+    }
+    .hd-badge {
+      background: rgba(2, 132, 199, 0.85); backdrop-filter: blur(8px);
+      color: #ffffff; font-size: 10.5px; font-weight: 900; padding: 4px 10px;
+      border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.3); letter-spacing: 0.5px;
+    }
     .status-badge {
-      position: absolute; top: 12px; right: 12px; background: rgba(7, 15, 30, 0.85);
-      backdrop-filter: blur(8px); color: #38bdf8; padding: 5px 12px; border-radius: 20px;
+      background: rgba(7, 15, 30, 0.85); backdrop-filter: blur(8px);
+      color: #38bdf8; padding: 4px 10px; border-radius: 12px;
       font-size: 11px; font-weight: 800; border: 1px solid rgba(56, 189, 248, 0.35);
       display: flex; align-items: center; gap: 5px;
     }
     .status-badge svg { width: 12px; height: 12px; stroke: #38bdf8; }
 
-    .post-title { font-size: 16px; font-weight: 800; color: var(--text-dark); line-height: 1.45; margin-bottom: 15px; padding: 0 4px; }
-
-    /* ডুয়েল আনলক বাটন কনটেইনার */
-    .dual-btn-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
+    .center-play-watermark {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      pointer-events: none;
     }
+    .watermark-circle {
+      width: 48px; height: 48px; border-radius: 50%;
+      background: rgba(0, 0, 0, 0.45); backdrop-filter: blur(6px);
+      border: 1.5px solid rgba(255, 255, 255, 0.4);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .watermark-circle svg { width: 22px; height: 22px; stroke: #ffffff; fill: rgba(255, 255, 255, 0.8); }
 
+    .post-meta-strip { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .meta-chip {
+      background: var(--shape-fill); color: var(--shape-color);
+      font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 8px;
+      display: flex; align-items: center; gap: 4px;
+    }
+    .meta-chip svg { width: 12px; height: 12px; stroke: currentColor; }
+
+    .post-title { font-size: 16px; font-weight: 800; color: var(--text-dark); line-height: 1.45; margin-bottom: 14px; }
+
+    .dual-btn-wrap { display: flex; flex-direction: column; gap: 9px; }
     .btn-3d {
-      width: 100%; padding: 13.5px; border-radius: 18px; border: none; font-size: 14px;
+      width: 100%; padding: 13.5px; border-radius: 16px; border: none; font-size: 14px;
       font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px;
       cursor: pointer; text-decoration: none; transition: all 0.15s ease;
     }
@@ -229,72 +252,97 @@
     .metric-icon-square svg { width: 22px; height: 22px; stroke: currentColor; }
 
     /* ========================================================
-       ৩ডি ডক বটম বার ও এক্সক্লুসিভ অ্যাক্টিভ মেনু স্টাইল
+       ১০০% পারফেক্ট ও ফিক্সড ডক বটম মেনু (কোনো শিফট বা বিকৃতি হবে না)
        ======================================================== */
-    .bottom-fixed-dock { position: fixed; bottom: 14px; left: 14px; right: 14px; z-index: 100; }
-    .glossy-dock-bar {
-      height: 70px; background: var(--dock-bg); backdrop-filter: blur(20px);
-      border-radius: 38px; display: flex; align-items: center; justify-content: space-around;
-      padding: 0 10px; box-shadow: var(--shadow-premium); border: 1px solid var(--dock-border);
+    .bottom-fixed-dock {
+      position: fixed;
+      bottom: 14px;
+      left: 16px;
+      right: 16px;
+      z-index: 100;
+      max-width: 420px;
+      margin: 0 auto;
     }
-    
-    /* সাধারণ মেনু বাটন */
-    .dock-tab {
-      flex: 1; height: 52px; border: 1px solid transparent; background: transparent; border-radius: 26px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 3px; color: var(--dock-text); cursor: pointer; transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    .glossy-dock-bar {
+      height: 66px;
+      background: var(--dock-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px;
+      box-shadow: var(--shadow-premium);
+      border: 1px solid var(--dock-border);
       position: relative;
     }
-    .dock-tab svg { width: 20px; height: 20px; stroke: currentColor; fill: none; transition: transform 0.2s; }
-    .dock-tab span { font-size: 11px; font-weight: 800; text-transform: uppercase; }
+    
+    /* প্রতিটি বাটন সবসময় ঠিক ১/৩ ভাগ জায়গা নিয়ে স্থির থাকবে */
+    .dock-tab {
+      flex: 1 1 0;
+      width: 0;
+      height: 100%;
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      color: var(--dock-text);
+      padding: 0;
+    }
 
-    /* যেকোনো পেজে থাকলে সেই মেনুর আলাদা চোখধাঁধানো স্টাইল */
-    .dock-tab.active {
-      background: var(--active-tab-bg);
-      border-color: var(--active-tab-border);
-      color: var(--active-tab-text);
-      box-shadow: var(--active-tab-shadow);
-      transform: translateY(-3px);
-    }
-    .dock-tab.active svg {
-      transform: scale(1.12);
-    }
-    /* অ্যাক্টিভ ট্যাবের নিচে লাইট ডট মার্কার */
-    .dock-tab.active::after {
-      content: '';
-      position: absolute;
-      bottom: 4px;
-      width: 5px;
-      height: 5px;
+    /* আইকনের অভ্যন্তরীণ কন্টেইনার */
+    .tab-icon-box {
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
-      background: currentColor;
-      box-shadow: 0 0 8px currentColor;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s, box-shadow 0.25s;
+    }
+    .tab-icon-box svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      transition: all 0.2s;
+    }
+    .tab-label-text {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+      transition: all 0.2s;
+      margin-top: 2px;
     }
 
-    /* সেন্ট্রাল হোম বাটন (মাঝে ভাসমান এবং হাইলাইটেড) */
-    .center-home-tab {
-      position: relative; top: -14px; width: 64px; height: 64px; border-radius: 50%;
-      background: linear-gradient(180deg, #1e3a8a 0%, #0c1a36 100%);
-      color: #94a3b8;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      border: 3.5px solid var(--card-bg); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
-      cursor: pointer; transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .center-home-tab svg { width: 23px; height: 23px; stroke: currentColor; fill: none; }
-    .center-home-tab span { font-size: 9px; font-weight: 900; letter-spacing: 0.4px; }
-
-    /* হোম পেজে থাকলে সেন্ট্রাল বাটনের আল্ট্রা-প্রিমিয়াম ভাইব্রেন্ট লুক */
-    .center-home-tab.active {
+    /* যে পেজেই যাবেন, সেই বাটনের আইকনটি উপরে উঠে ৩ডি বলে রূপ নেবে (মেনু না চেপে) */
+    .dock-tab.active .tab-icon-box {
+      transform: translateY(-16px);
+      width: 52px;
+      height: 52px;
       background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
       color: #ffffff !important;
-      border-color: var(--card-bg);
-      box-shadow: 0 10px 28px rgba(2, 132, 199, 0.6), inset 0 2px 2px rgba(255,255,255,0.6);
-      transform: translateY(-5px) scale(1.06);
-      animation: homePulse 2.5s infinite alternate;
+      border: 3.5px solid var(--card-bg);
+      box-shadow: 0 8px 22px rgba(2, 132, 199, 0.55), inset 0 2px 2px rgba(255, 255, 255, 0.6);
     }
-    @keyframes homePulse {
-      0% { box-shadow: 0 8px 20px rgba(2, 132, 199, 0.5); }
-      100% { box-shadow: 0 12px 32px rgba(56, 189, 248, 0.75); }
+    .dock-tab.active .tab-icon-box svg {
+      width: 22px;
+      height: 22px;
+      stroke: #ffffff;
+    }
+    .dock-tab.active .tab-label-text {
+      color: var(--accent-blue);
+      font-weight: 900;
+      transform: translateY(-4px);
+    }
+    body.dark-theme .dock-tab.active .tab-label-text {
+      color: var(--accent-sky);
     }
 
     .modal-overlay {
@@ -325,10 +373,10 @@
   <header class="top-hero-header">
     <div class="header-top-row">
       <div class="app-brand">
-        <div class="brand-mark">
-          <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        <div class="brand-logo-emblem">
+          <svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/><polygon points="6 9 10 12 6 15 6 9" fill="#ffffff"/></svg>
         </div>
-        <span id="botNameDisplay">Bot Market BD</span>
+        <span class="brand-text" id="botNameDisplay">VIDEO CANTER</span>
       </div>
 
       <button class="theme-toggle-btn" onclick="toggleTheme()">
@@ -433,25 +481,31 @@
     </div>
   </section>
 
-  <!-- ৩ডি ডক বটম বার (মাঝে হোম ও অ্যাক্টিভ মেনুর আলাদা লুক) -->
+  <!-- ১০০% ব্যালান্সড ডক বটম মেনু (কোনো সাইড শিফট হবে না) -->
   <div class="bottom-fixed-dock">
     <nav class="glossy-dock-bar">
-      <!-- বামে: আর্ন -->
-      <button class="dock-tab" id="nav-earn" onclick="switchTab('earn', this)">
-        <svg viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
-        <span>Earn</span>
+      <!-- বামে: আর্ন বাটন -->
+      <button class="dock-tab" id="nav-earn" onclick="switchDynamicTab('earn')">
+        <div class="tab-icon-box">
+          <svg viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+        </div>
+        <span class="tab-label-text">Earn</span>
       </button>
 
-      <!-- মাঝে: হোম -->
-      <button class="center-home-tab active" id="nav-home" onclick="switchTab('home', this)">
-        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-        <span>HOME</span>
+      <!-- মাঝে: হোম বাটন (ডিফল্ট অ্যাক্টিভ) -->
+      <button class="dock-tab active" id="nav-home" onclick="switchDynamicTab('home')">
+        <div class="tab-icon-box">
+          <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </div>
+        <span class="tab-label-text">Home</span>
       </button>
 
-      <!-- ডানে: প্রোফাইল -->
-      <button class="dock-tab" id="nav-profile" onclick="switchTab('profile', this)">
-        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        <span>Profile</span>
+      <!-- ডানে: প্রোফাইল বাটন -->
+      <button class="dock-tab" id="nav-profile" onclick="switchDynamicTab('profile')">
+        <div class="tab-icon-box">
+          <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <span class="tab-label-text">Profile</span>
       </button>
     </nav>
   </div>
@@ -541,7 +595,6 @@
       document.getElementById("generalPopup").style.display = "none";
     }
 
-    // লাইভ REST API হ্যান্ডলার
     async function loadData() {
       try {
         const setRes = await fetch(`${DB_BASE_URL}/settings/config.json`);
@@ -549,7 +602,7 @@
         if (setD) {
           minAdTimerSeconds = Number(setD.timerSeconds) || 15;
           coinRewardPerAd = Number(setD.coinReward) || 10;
-          const botName = setD.botName || "Bot Market BD";
+          const botName = setD.botName || "VIDEO CANTER";
           document.getElementById("botNameDisplay").innerText = botName;
           document.getElementById("pageTitle").innerText = botName;
           document.getElementById("earnCoinRewardText").innerText = coinRewardPerAd;
@@ -633,11 +686,30 @@
           <div class="post-card">
             <div class="banner-container">
               <img src="${post.bannerUrl || 'https://via.placeholder.com/600x320?text=Preview'}" alt="Thumbnail" onerror="this.src='https://via.placeholder.com/600x320?text=Preview'">
-              <span class="status-badge">
-                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                <span>${isUnlocked ? `আনলকড (${hoursLeft}h)` : 'লক করা'}</span>
-              </span>
+              
+              <div class="banner-overlay-top">
+                <span class="hd-badge">4K ULTRA HD</span>
+                <span class="status-badge">
+                  <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  <span>${isUnlocked ? `আনলকড (${hoursLeft}h)` : 'লক করা'}</span>
+                </span>
+              </div>
+
+              <div class="center-play-watermark">
+                <div class="watermark-circle">
+                  <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                </div>
+              </div>
             </div>
+
+            <div class="post-meta-strip">
+              <span class="meta-chip">
+                <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                <span>TRENDING</span>
+              </span>
+              <span style="font-size: 11px; color: var(--text-muted); font-weight: 600;">24h Pass Included</span>
+            </div>
+
             <div class="post-title">${post.title || 'শিরোনাম নেই'}</div>
 
             ${isUnlocked
@@ -646,13 +718,11 @@
                    <span>ভিডিও দেখুন (২৪ ঘণ্টা এক্সেস)</span>
                  </a>`
               : `<div class="dual-btn-wrap">
-                   <!-- অপশন ১: এড দেখে আনলক -->
                    <button class="btn-3d btn-locked-ad" onclick="handleAdClick('${post.id}', ${required})">
                      <svg class="icon-svg" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                      <span>এড দেখে আনলক (${watched}/${required})</span>
                    </button>
                    
-                   <!-- অপশন ২: টাকা দিয়ে সরাসরি আনলক -->
                    <button class="btn-3d btn-locked-tk" onclick="unlockWithTk('${post.id}', ${tkPrice})">
                      <svg class="icon-svg" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
                      <span>${tkPrice} টাকা দিয়ে ইনস্ট্যান্ট আনলক</span>
@@ -664,7 +734,6 @@
       }).join('');
     }
 
-    // টাকা দিয়ে সরাসরি ইনস্ট্যান্ট আনলক
     async function unlockWithTk(postId, price) {
       if (currentCoins < price) {
         openPopup("warning", "অপর্যাপ্ত ব্যালেন্স!", `আপনার ব্যালেন্সে পর্যাপ্ত টাকা নেই। প্রয়োজন: ${price} টাকা। এডস দেখে ব্যালেন্স বাড়ান অথবা এডস দেখে আনলক করুন।`);
@@ -693,7 +762,6 @@
       }
     }
 
-    // এডস দেখে আনলক
     function handleAdClick(postId, required) {
       if (typeof window.show_12556368 !== 'function') {
         openPopup("warning", "বিজ্ঞাপন প্রস্তুত হচ্ছে", "দয়া করে ২ সেকেন্ড পর আবার চাপ দিন।");
@@ -763,15 +831,16 @@
       });
     }
 
-    // পেজ ও অ্যাক্টিভ মেনু ডিজাইন হ্যান্ডলার
-    function switchTab(targetTab, btnElement) {
+    // ১০০% পারফেক্ট ও শিফট-মুক্ত ডাইনামিক ৩ডি ট্যাব সুইচ
+    function switchDynamicTab(targetTab) {
       document.querySelectorAll(".page-section").forEach(p => p.classList.remove("active"));
-      document.querySelectorAll(".dock-tab, .center-home-tab").forEach(t => t.classList.remove("active"));
-      
+      document.querySelectorAll(".dock-tab").forEach(t => t.classList.remove("active"));
+
       document.getElementById(targetTab + "Page").classList.add("active");
-      
-      if (btnElement) {
-        btnElement.classList.add("active");
+
+      const activeBtn = document.getElementById("nav-" + targetTab);
+      if (activeBtn) {
+        activeBtn.classList.add("active");
       }
     }
   </script>
