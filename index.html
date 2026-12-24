@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title id="pageTitle">Bot Market BD</title>
+
+  <!-- Telegram WebApp SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <!-- Monetag SDK -->
+  <script src="//libtl.com/sdk.js" data-zone="12556368" data-sdk="show_12556368"></script>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&family=Hind+Siliguri:wght@500;600;700;800&display=swap');
+
+    :root {
+      --accent-sky: #38bdf8;
+      --accent-blue: #0284c7;
+      --accent-deep-blue: #1d4ed8;
+      --svg-stroke: #0284c7;
+    }
+
+    /* ডিফল্ট লাইট মোড */
+    body.light-theme {
+      --bg: #f1f6fd;
+      --card-bg: #ffffff;
+      --card-border: rgba(2, 132, 199, 0.12);
+      --text-dark: #0f172a;
+      --text-muted: #64748b;
+      --header-bg: linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%);
+      --dock-bg: rgba(255, 255, 255, 0.96);
+      --dock-border: rgba(2, 132, 199, 0.18);
+      --dock-text: #64748b;
+      --shadow-premium: 0 14px 34px rgba(2, 132, 199, 0.08), 0 2px 8px rgba(0, 0, 0, 0.03);
+      --metric-bg: #f8fafc;
+      --popup-bg: #ffffff;
+      --shape-fill: rgba(2, 132, 199, 0.1);
+      --shape-icon-color: #0284c7;
+    }
+
+    /* ইউজার ডার্ক মোড অন করলে */
+    body.dark-theme {
+      --bg: #070f1e;
+      --card-bg: #0d192e;
+      --card-border: rgba(56, 189, 248, 0.16);
+      --text-dark: #f8fafc;
+      --text-muted: #94a3b8;
+      --header-bg: linear-gradient(135deg, #0369a1 0%, #081730 100%);
+      --dock-bg: rgba(10, 23, 46, 0.96);
+      --dock-border: rgba(56, 189, 248, 0.22);
+      --dock-text: #94a3b8;
+      --shadow-premium: 0 16px 36px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(2, 132, 199, 0.15);
+      --metric-bg: rgba(7, 15, 30, 0.65);
+      --popup-bg: #0e1b33;
+      --shape-fill: rgba(56, 189, 248, 0.12);
+      --shape-icon-color: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box; margin: 0; padding: 0;
+      font-family: 'Plus Jakarta Sans', 'Hind Siliguri', -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text-dark);
+      min-height: 100vh;
+      padding-bottom: 120px;
+      overflow-x: hidden;
+    }
+
+    /* কাস্টম ভেক্টর আইকন ক্লাস */
+    .icon-svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    /* টপ ট্রিম স্ট্রিপ */
+    .top-notch-strip {
+      height: 6px;
+      background: linear-gradient(90deg, #38bdf8, #0284c7, #1d4ed8);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    /* হেডার */
+    .top-hero-header {
+      background: var(--header-bg);
+      padding: 16px 20px 22px;
+      border-radius: 0 0 28px 28px;
+      box-shadow: 0 14px 30px rgba(2, 132, 199, 0.25);
+      position: relative;
+      z-index: 90;
+    }
+    .header-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .app-brand {
+      font-size: 20px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* লোগো কাস্টম শেইপ */
+    .brand-mark {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .brand-mark svg {
+      width: 15px; height: 15px; fill: #ffffff;
+    }
+
+    /* ডার্ক মোড অন/অফ সুইচ (কাস্টম শেইপ ও আইকন) */
+    .theme-toggle-btn {
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(10px);
+      padding: 6px 14px;
+      border-radius: 25px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      transition: transform 0.15s;
+    }
+    .theme-toggle-btn:active { transform: scale(0.95); }
+    .theme-toggle-btn svg { width: 14px; height: 14px; stroke: #ffffff; }
+
+    /* ইউজার স্ট্যাটাস বার */
+    .user-stat-card {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 20px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25);
+    }
+    .user-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .avatar-mini {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #0284c7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.5);
+      overflow: hidden;
+      border: 2px solid #ffffff;
+      color: #ffffff;
+    }
+    .avatar-mini svg { width: 20px; height: 20px; stroke: #ffffff; }
+    .avatar-mini img { width: 100%; height: 100%; object-fit: cover; }
+    .user-left-info h4 { font-size: 14px; font-weight: 800; color: #ffffff; }
+    .user-left-info p { font-size: 11px; color: #e0f2fe; font-weight: 600; }
+
+    .header-coins-pill {
+      background: #ffffff;
+      color: #0284c7;
+      padding: 6px 14px;
+      border-radius: 25px;
+      font-size: 13.5px;
+      font-weight: 900;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .header-coins-pill svg { width: 16px; height: 16px; stroke: #0284c7; }
+
+    /* Page Switcher */
+    .page-section { display: none; padding: 18px 16px; animation: popTab 0.25s ease-out; }
+    .page-section.active { display: block; }
+    @keyframes popTab { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Post Card */
+    .post-card {
+      background: var(--card-bg);
+      border-radius: 28px;
+      padding: 16px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-premium);
+      border: 1px solid var(--card-border);
+      transition: transform 0.2s;
+    }
+    .post-card:active { transform: scale(0.99); }
+
+    .banner-container {
+      width: 100%;
+      height: 195px;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #070f1e;
+      margin-bottom: 14px;
+      position: relative;
+      border: 1px solid var(--card-border);
+    }
+    .banner-container img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .status-badge {
+      position: absolute; top: 12px; right: 12px;
+      background: rgba(7, 15, 30, 0.85); backdrop-filter: blur(8px);
+      color: #38bdf8; padding: 5px 12px; border-radius: 20px;
+      font-size: 11px; font-weight: 800; border: 1px solid rgba(56, 189, 248, 0.35);
+      display: flex; align-items: center; gap: 5px;
+    }
+    .status-badge svg { width: 12px; height: 12px; stroke: #38bdf8; }
+
+    .post-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-dark);
+      line-height: 1.45;
+      margin-bottom: 15px;
+      padding: 0 4px;
+    }
+
+    /* 3D Action Buttons */
+    .btn-3d {
+      width: 100%;
+      padding: 15px;
+      border-radius: 20px;
+      border: none;
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    .btn-3d:active { transform: translateY(2px) scale(0.98); }
+    .btn-3d svg { width: 17px; height: 17px; stroke: currentColor; }
+
+    .btn-locked {
+      background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+      color: #ffffff;
+      box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.4), 0 8px 20px rgba(2, 132, 199, 0.35);
+    }
+    .btn-unlocked {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #070f1e;
+      box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.6), 0 8px 20px rgba(56, 189, 248, 0.4);
+    }
+    .btn-blue {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #070f1e;
+      box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.6), 0 8px 20px rgba(56, 189, 248, 0.35);
+    }
+
+    /* Profile Hero Card */
+    .profile-hero-card {
+      background: var(--card-bg);
+      border-radius: 32px;
+      padding: 26px 20px;
+      text-align: center;
+      box-shadow: var(--shadow-premium);
+      border: 1px solid var(--card-border);
+      margin-bottom: 16px;
+    }
+    .avatar-glow-ring {
+      width: 105px; height: 105px; margin: 0 auto 16px; border-radius: 50%;
+      padding: 4px; background: linear-gradient(135deg, #38bdf8, #0284c7, #1e3a8a);
+      box-shadow: 0 12px 30px rgba(2, 132, 199, 0.35);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .avatar-circle {
+      width: 100%; height: 100%; border-radius: 50%; background: #070f1e;
+      overflow: hidden; display: flex; align-items: center; justify-content: center;
+      color: var(--accent-sky);
+    }
+    .avatar-circle svg { width: 44px; height: 44px; stroke: #38bdf8; }
+    .avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
+
+    .capsule-row {
+      background: var(--metric-bg); border-radius: 24px; padding: 15px 20px;
+      margin-bottom: 12px; display: flex; align-items: center; gap: 12px;
+      font-size: 15px; font-weight: 700; color: var(--text-dark); border: 1px solid var(--card-border);
+    }
+    .capsule-row svg { width: 18px; height: 18px; stroke: var(--shape-icon-color); }
+
+    /* হাইলাইটেড ও স্পষ্ট মেট্রিক কার্ড */
+    .metric-card {
+      background: var(--card-bg); border-radius: 24px; padding: 18px 20px;
+      margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;
+      box-shadow: var(--shadow-premium); border: 1px solid var(--card-border);
+    }
+    .metric-left { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 15px; color: var(--text-dark); }
+    .metric-icon-square {
+      width: 46px; height: 46px; border-radius: 16px; background: var(--shape-fill);
+      color: var(--shape-icon-color); display: flex; align-items: center; justify-content: center;
+      border: 1px solid var(--card-border);
+    }
+    .metric-icon-square svg { width: 22px; height: 22px; stroke: currentColor; }
+
+    /* ৩ডি বটম বার */
+    .bottom-fixed-dock { position: fixed; bottom: 14px; left: 16px; right: 16px; z-index: 100; }
+    .glossy-dock-bar {
+      height: 66px;
+      background: var(--dock-bg);
+      backdrop-filter: blur(18px);
+      border-radius: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 10px;
+      box-shadow: var(--shadow-premium);
+      border: 1px solid var(--dock-border);
+      position: relative;
+    }
+    .dock-tab {
+      flex: 1; height: 50px; border: none; background: transparent; border-radius: 28px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; color: var(--dock-text); cursor: pointer; transition: all 0.2s;
+    }
+    .dock-tab svg { width: 20px; height: 20px; stroke: currentColor; fill: none; }
+    .dock-tab span { font-size: 11px; font-weight: 800; text-transform: uppercase; }
+    .dock-tab.active { color: var(--accent-blue); }
+
+    /* সেন্ট্রাল হোম বাটন */
+    .center-home-tab {
+      position: relative;
+      top: -12px;
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #ffffff !important;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 4px solid var(--card-bg);
+      box-shadow: 0 8px 24px rgba(2, 132, 199, 0.5);
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: pulseGlow 2.8s infinite alternate;
+    }
+    .center-home-tab:active { transform: scale(0.92); }
+    .center-home-tab svg { width: 24px; height: 24px; stroke: #ffffff; fill: none; }
+    .center-home-tab span { font-size: 9px; font-weight: 900; letter-spacing: 0.4px; color: #ffffff; }
+    
+    @keyframes pulseGlow {
+      0% { box-shadow: 0 6px 18px rgba(2, 132, 199, 0.45); }
+      100% { box-shadow: 0 10px 28px rgba(56, 189, 248, 0.7); }
+    }
+
+    /* আর্ন স্ক্রিনের বড় ভেক্টর শেইপ */
+    .hero-vector-badge {
+      width: 76px;
+      height: 76px;
+      border-radius: 26px;
+      background: var(--shape-fill);
+      border: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      color: var(--shape-icon-color);
+    }
+    .hero-vector-badge svg { width: 38px; height: 38px; stroke: currentColor; }
+
+    /* Animated Popup */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(3, 7, 18, 0.78);
+      display: none; align-items: center; justify-content: center; z-index: 200;
+      padding: 20px; backdrop-filter: blur(8px);
+    }
+    .popup-box {
+      background: var(--popup-bg); border-radius: 32px; padding: 28px 22px;
+      width: 100%; max-width: 340px; text-align: center;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+      border: 1px solid var(--card-border);
+      animation: zoomIn 0.25s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+    @keyframes zoomIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+    .popup-shape-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--shape-fill);
+      border: 1.5px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+      color: var(--shape-icon-color);
+    }
+    .popup-shape-icon svg { width: 30px; height: 30px; stroke: currentColor; }
+
+    .popup-title { font-size: 19px; font-weight: 900; color: var(--text-dark); margin-bottom: 8px; }
+    .popup-desc { font-size: 13.5px; color: var(--text-muted); margin-bottom: 20px; line-height: 1.4; font-weight: 600; }
+  </style>
+</head>
+<body class="light-theme">
+
+  <!-- রয়্যাল ব্লু টপ স্ট্রিপ -->
+  <div class="top-notch-strip"></div>
+
+  <!-- প্রিমিয়াম হেডার -->
+  <header class="top-hero-header">
+    <div class="header-top-row">
+      <div class="app-brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </div>
+        <span id="botNameDisplay">Bot Market BD</span>
+      </div>
+
+      <!-- ডার্ক মোড অন/অফ বাটন (কাস্টম ভেক্টর আইকন) -->
+      <button class="theme-toggle-btn" onclick="toggleTheme()">
+        <span id="themeIcon">
+          <svg class="icon-svg" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </span>
+        <span id="themeText">ডার্ক মোড</span>
+      </button>
+    </div>
+    
+    <div class="user-stat-card">
+      <div class="user-left">
+        <div class="avatar-mini" id="topAvatar">
+          <svg class="icon-svg" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <div class="user-left-info">
+          <h4 id="topUserName">ইউজার</h4>
+          <p id="topUserId">ID: --</p>
+        </div>
+      </div>
+      <div class="header-coins-pill">
+        <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v12M15 9.5H10a2.5 2.5 0 0 0 0 5h4a2.5 2.5 0 0 1 0 5H9"/></svg>
+        <span><strong id="topCoinsDisplay">0</strong> টাকা</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ১. হোম পেজ (ভিডিও পোস্টসমূহ) -->
+  <main id="homePage" class="page-section active">
+    <div id="postsContainer">
+      <div style="text-align: center; padding: 50px 20px; color: var(--text-muted); font-weight: 700;">
+        পোস্ট লোড হচ্ছে...
+      </div>
+    </div>
+  </main>
+
+  <!-- ২. আর্ন পেজ -->
+  <section id="earnPage" class="page-section">
+    <div class="profile-hero-card">
+      <div class="hero-vector-badge">
+        <svg class="icon-svg" viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+      </div>
+      <h2 style="font-size: 19px; font-weight: 800; color: var(--text-dark); margin-bottom: 8px;">বিজ্ঞাপন দেখে আয় করুন</h2>
+      <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 22px; font-weight: 600;">
+        প্রতিটি বিজ্ঞাপন সম্পূর্ণ দেখলে পাবেন +<span id="earnCoinRewardText">10</span> টাকা
+      </p>
+      <button class="btn-3d btn-blue" onclick="watchAdForCoins()">
+        <svg class="icon-svg" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        <span>বিজ্ঞাপন চালু করুন</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ৩. প্রোফাইল পেজ (ব্যালেন্স ও এডস কাউন্ট হাইলাইটেড) -->
+  <section id="profilePage" class="page-section">
+    <!-- শুরুতে মূল ব্যালেন্স ও দেখা এডস কার্ড -->
+    <div class="metric-card">
+      <div class="metric-left">
+        <div class="metric-icon-square">
+          <svg class="icon-svg" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><circle cx="16" cy="15" r="1.5"/></svg>
+        </div>
+        <div>
+          <div>My Balance</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-weight: 600;">বর্তমান মূল ব্যালেন্স</div>
+        </div>
+      </div>
+      <div style="font-size:18px; font-weight:900; color:var(--accent-blue);">
+        <span id="profileCoinsDisplay">0.00</span> টাকা
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-left">
+        <div class="metric-icon-square">
+          <svg class="icon-svg" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>
+        </div>
+        <div>
+          <div>মোট দেখা বিজ্ঞাপন</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-weight: 600;">সফল বিজ্ঞাপনের সংখ্যা</div>
+        </div>
+      </div>
+      <div style="color: var(--accent-blue); font-weight: 900; font-size: 18px;" id="profileAdsDisplay">0 টি</div>
+    </div>
+
+    <!-- প্রোফাইল পরিচিতি কার্ড -->
+    <div class="profile-hero-card" style="margin-top: 16px;">
+      <div class="avatar-glow-ring">
+        <div class="avatar-circle" id="userAvatarContainer">
+          <svg class="icon-svg" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+      </div>
+      <div class="capsule-row">
+        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Name: <strong id="userNameText">ইউজার</strong></span>
+      </div>
+      <div class="capsule-row">
+        <svg class="icon-svg" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><line x1="15" y1="9" x2="17" y2="9"/><line x1="15" y1="13" x2="17" y2="13"/></svg>
+        <span>ID: <strong id="userIdText">--</strong></span>
+      </div>
+      <div class="capsule-row">
+        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        <span>Username: <strong id="userUsernameText">--</strong></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ৩ডি ডক বটম বার -->
+  <div class="bottom-fixed-dock">
+    <nav class="glossy-dock-bar">
+      <!-- বামে: আর্ন -->
+      <button class="dock-tab" id="nav-earn" onclick="switchTab('earn', this)">
+        <svg viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+        <span>Earn</span>
+      </button>
+
+      <!-- মাঝে: হোম -->
+      <button class="center-home-tab active" id="nav-home" onclick="switchTab('home', this)">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>HOME</span>
+      </button>
+
+      <!-- ডানে: প্রোফাইল -->
+      <button class="dock-tab" id="nav-profile" onclick="switchTab('profile', this)">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Profile</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- কাস্টম ভেক্টর পপআপ -->
+  <div id="generalPopup" class="modal-overlay">
+    <div class="popup-box">
+      <div class="popup-shape-icon" id="popIconContainer">
+        <!-- ডায়নামিক SVG ইনজেক্ট হবে -->
+      </div>
+      <div class="popup-title" id="popTitle">অভিনন্দন!</div>
+      <div class="popup-desc" id="popDesc">আপনি রিওয়ার্ড পেয়েছেন।</div>
+      <button class="btn-3d btn-blue" onclick="closePopup()">ঠিক আছে</button>
+    </div>
+  </div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyD3Vz6QaTt56qHEsuErJG_DV9a-1WKzp4I",
+      authDomain: "abdullah-6fe05.firebaseapp.com",
+      projectId: "abdullah-6fe05",
+      storageBucket: "abdullah-6fe05.firebasestorage.app",
+      messagingSenderId: "686329630898",
+      appId: "1:686329630898:web:17607281f0f70aaf3639ab"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    const tg = window.Telegram?.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
+    const tgUser = tg?.initDataUnsafe?.user || {
+      id: "8556706931",
+      first_name: "Abdullah",
+      last_name: "Tasin",
+      username: "tasin_dev",
+      photo_url: ""
+    };
+
+    const fullName = (tgUser.first_name || "") + " " + (tgUser.last_name || "");
+    const displayName = fullName.trim() || "User";
+
+    document.getElementById("topUserName").innerText = displayName;
+    document.getElementById("topUserId").innerText = "ID: " + tgUser.id;
+    document.getElementById("userNameText").innerText = displayName;
+    document.getElementById("userIdText").innerText = tgUser.id;
+    document.getElementById("userUsernameText").innerText = tgUser.username ? "@" + tgUser.username : "নাই";
+
+    if (tgUser.photo_url) {
+      document.getElementById("topAvatar").innerHTML = `<img src="${tgUser.photo_url}" alt="User">`;
+      document.getElementById("userAvatarContainer").innerHTML = `<img src="${tgUser.photo_url}" alt="Profile">`;
+    }
+
+    let minAdTimerSeconds = 15;
+    let coinRewardPerAd = 10;
+    let userStats = JSON.parse(localStorage.getItem("user_ad_state_" + tgUser.id) || "{}");
+
+    // ডার্ক মোড লজিক (ডিফল্ট: বন্ধ)
+    let isDarkMode = localStorage.getItem("app_dark_mode") === "true";
+    function applyTheme() {
+      const themeIconEl = document.getElementById("themeIcon");
+      if (isDarkMode) {
+        document.body.classList.remove("light-theme");
+        document.body.classList.add("dark-theme");
+        themeIconEl.innerHTML = `<svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
+        document.getElementById("themeText").innerText = "লাইট মোড";
+      } else {
+        document.body.classList.remove("dark-theme");
+        document.body.classList.add("light-theme");
+        themeIconEl.innerHTML = `<svg class="icon-svg" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+        document.getElementById("themeText").innerText = "ডার্ক মোড";
+      }
+    }
+    applyTheme();
+
+    function toggleTheme() {
+      isDarkMode = !isDarkMode;
+      localStorage.setItem("app_dark_mode", isDarkMode);
+      applyTheme();
+    }
+
+    // কাস্টম SVG সহ পপআপ ওপেন
+    function openPopup(iconType, title, desc) {
+      const container = document.getElementById("popIconContainer");
+      if (iconType === 'success') {
+        container.innerHTML = `<svg class="icon-svg" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`;
+      } else if (iconType === 'unlock') {
+        container.innerHTML = `<svg class="icon-svg" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>`;
+      } else if (iconType === 'coin') {
+        container.innerHTML = `<svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v12M15 9.5H10a2.5 2.5 0 0 0 0 5h4a2.5 2.5 0 0 1 0 5H9"/></svg>`;
+      } else if (iconType === 'error') {
+        container.innerHTML = `<svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`;
+      } else {
+        container.innerHTML = `<svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`;
+      }
+
+      document.getElementById("popTitle").innerText = title;
+      document.getElementById("popDesc").innerText = desc;
+      document.getElementById("generalPopup").style.display = "flex";
+    }
+
+    function closePopup() {
+      document.getElementById("generalPopup").style.display = "none";
+    }
+
+    // বটের নাম ও সেটিংস রিড
+    db.collection("settings").doc("config").onSnapshot(doc => {
+      if (doc.exists) {
+        const d = doc.data();
+        minAdTimerSeconds = Number(d.timerSeconds) || 15;
+        coinRewardPerAd = Number(d.coinReward) || 10;
+        const botName = d.botName || "Bot Market BD";
+        document.getElementById("botNameDisplay").innerText = botName;
+        document.getElementById("pageTitle").innerText = botName;
+        document.getElementById("earnCoinRewardText").innerText = coinRewardPerAd;
+      }
+    });
+
+    // ব্যালেন্স সিঙ্ক
+    const userRef = db.collection("users").doc(String(tgUser.id));
+    userRef.onSnapshot(doc => {
+      let coins = 0, totalAds = 0;
+      if (doc.exists) {
+        const d = doc.data();
+        coins = d.coins || 0;
+        totalAds = d.totalAdsWatched || 0;
+      } else {
+        userRef.set({
+          name: displayName,
+          username: tgUser.username || "",
+          coins: 0,
+          totalAdsWatched: 0
+        }, { merge: true });
+      }
+      document.getElementById("topCoinsDisplay").innerText = coins;
+      document.getElementById("profileCoinsDisplay").innerText = coins + ".00";
+      document.getElementById("profileAdsDisplay").innerText = totalAds + " টি";
+    });
+
+    // পোস্টসমূহ লোড
+    let allCurrentPosts = [];
+    db.collection("posts").onSnapshot(snap => {
+      allCurrentPosts = [];
+      snap.forEach(doc => {
+        allCurrentPosts.push({ id: doc.id, ...doc.data() });
+      });
+      allCurrentPosts.sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+      renderPosts();
+    });
+
+    function renderPosts() {
+      const container = document.getElementById("postsContainer");
+      if (allCurrentPosts.length === 0) {
+        container.innerHTML = `<div style="text-align: center; padding: 50px 20px; color: var(--text-muted); font-weight: 700;">এখনো কোনো ভিডিও পোস্ট নেই!</div>`;
+        return;
+      }
+
+      const now = Date.now();
+      const TWENTY_FOUR_HOURS = 24 * 60 * 60 * 1000;
+
+      container.innerHTML = allCurrentPosts.map(post => {
+        let postState = userStats[post.id] || { count: 0, unlockedAt: null };
+
+        let isUnlocked = false;
+        let hoursLeft = 0;
+        if (postState.unlockedAt) {
+          const diff = now - postState.unlockedAt;
+          if (diff < TWENTY_FOUR_HOURS) {
+            isUnlocked = true;
+            hoursLeft = Math.ceil((TWENTY_FOUR_HOURS - diff) / (1000 * 60 * 60));
+          } else {
+            postState.count = 0;
+            postState.unlockedAt = null;
+            userStats[post.id] = postState;
+            localStorage.setItem("user_ad_state_" + tgUser.id, JSON.stringify(userStats));
+          }
+        }
+
+        const required = Number(post.requiredAds) || 1;
+        const watched = postState.count || 0;
+
+        return `
+          <div class="post-card">
+            <div class="banner-container">
+              <img src="${post.bannerUrl || 'https://via.placeholder.com/600x320?text=Preview'}" alt="Thumbnail" onerror="this.src='https://via.placeholder.com/600x320?text=Preview'">
+              <span class="status-badge">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span>${isUnlocked ? `আনলকড (${hoursLeft}h)` : 'লক করা'}</span>
+              </span>
+            </div>
+            <div class="post-title">${post.title || 'শিরোনাম নেই'}</div>
+            ${isUnlocked
+              ? `<a href="${post.targetUrl}" target="_blank" class="btn-3d btn-unlocked">
+                   <svg class="icon-svg" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                   <span>ভিডিও দেখুন (২৪ ঘণ্টা এক্সেস)</span>
+                 </a>`
+              : `<button class="btn-3d btn-locked" onclick="handleAdClick('${post.id}', ${required})">
+                   <svg class="icon-svg" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                   <span>আনলক করতে এড দেখুন (${watched}/${required})</span>
+                 </button>`
+            }
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleAdClick(postId, required) {
+      if (typeof window.show_12556368 !== 'function') {
+        openPopup("warning", "বিজ্ঞাপন প্রস্তুত হচ্ছে", "দয়া করে ২ সেকেন্ড পর আবার বাটনটিতে চাপ দিন।");
+        return;
+      }
+
+      const startTimestamp = Date.now();
+      window.show_12556368().then(() => {
+        const elapsed = (Date.now() - startTimestamp) / 1000;
+        if (elapsed < minAdTimerSeconds) {
+          openPopup("warning", "বিজ্ঞাপন অসম্পূর্ণ!", `আপনাকে কমপক্ষে ${minAdTimerSeconds} সেকেন্ড বিজ্ঞাপনটি দেখতে হবে।`);
+          return;
+        }
+
+        let postState = userStats[postId] || { count: 0, unlockedAt: null };
+        postState.count = (postState.count || 0) + 1;
+
+        userRef.update({ totalAdsWatched: firebase.firestore.FieldValue.increment(1) });
+
+        if (postState.count >= required) {
+          postState.unlockedAt = Date.now();
+          openPopup("unlock", "ভিডিও আনলক হয়েছে!", "ভিডিওটি আগামী ২৪ ঘণ্টার জন্য আনলক থাকবে। উপভোগ করুন!");
+        } else {
+          openPopup("success", "এড দেখা সম্পন্ন হয়েছে!", `আর মাত্র ${required - postState.count}টি এড দেখলে ভিডিওটি আনলক হবে।`);
+        }
+
+        userStats[postId] = postState;
+        localStorage.setItem("user_ad_state_" + tgUser.id, JSON.stringify(userStats));
+        renderPosts();
+      }).catch(err => {
+        openPopup("error", "বিজ্ঞাপন বাতিল!", "বিজ্ঞাপনটি সম্পন্ন হয়নি বা কেটে দেওয়া হয়েছে।");
+      });
+    }
+
+    function watchAdForCoins() {
+      if (typeof window.show_12556368 !== 'function') {
+        openPopup("warning", "অপেক্ষা করুন", "বিজ্ঞাপন লোড হচ্ছে...");
+        return;
+      }
+
+      const startTimestamp = Date.now();
+      window.show_12556368().then(() => {
+        const elapsed = (Date.now() - startTimestamp) / 1000;
+        if (elapsed < minAdTimerSeconds) {
+          openPopup("warning", "অসম্পূর্ণ এডস", `কমপক্ষে ${minAdTimerSeconds} সেকেন্ড দেখতে হবে!`);
+          return;
+        }
+
+        userRef.update({
+          coins: firebase.firestore.FieldValue.increment(coinRewardPerAd),
+          totalAdsWatched: firebase.firestore.FieldValue.increment(1)
+        });
+        openPopup("coin", "রিওয়ার্ড যুক্ত হয়েছে!", `আপনার ব্যালেন্সে +${coinRewardPerAd} টাকা সফলভাবে যোগ করা হয়েছে।`);
+      }).catch(() => {
+        openPopup("error", "বিজ্ঞাপন ত্রুটি", "বিজ্ঞাপন বন্ধ হয়েছে!");
+      });
+    }
+
+    function switchTab(targetTab, btnElement) {
+      document.querySelectorAll(".page-section").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".dock-tab, .center-home-tab").forEach(t => t.classList.remove("active"));
+      document.getElementById(targetTab + "Page").classList.add("active");
+      if (btnElement) {
+        btnElement.classList.add("active");
+      }
+    }
+  </script>
+</body>
+</html>
