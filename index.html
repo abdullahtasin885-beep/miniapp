@@ -11,10 +11,6 @@
   <!-- Monetag SDK -->
   <script src="//libtl.com/sdk.js" data-zone="12556368" data-sdk="show_12556368"></script>
 
-  <!-- Firebase SDKs (Realtime Database Compat) -->
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&family=Hind+Siliguri:wght@500;600;700;800&display=swap');
 
@@ -403,19 +399,7 @@
   </div>
 
   <script>
-    // আপনার সঠিক Realtime Database কনফিগারেশন
-    const firebaseConfig = {
-      apiKey: "AIzaSyD3Vz6QaTt56qHEsuErJG_DV9a-1WKzp4I",
-      authDomain: "abdullah-6fe05.firebaseapp.com",
-      databaseURL: "https://abdullah-6fe05-default-rtdb.firebaseio.com",
-      projectId: "abdullah-6fe05",
-      storageBucket: "abdullah-6fe05.firebasestorage.app",
-      messagingSenderId: "686329630898",
-      appId: "1:686329630898:web:17607281f0f70aaf3639ab"
-    };
-
-    firebase.initializeApp(firebaseConfig);
-    const rtdb = firebase.database();
+    const DB_BASE_URL = "https://abdullah-6fe05-default-rtdb.firebaseio.com";
 
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
@@ -444,8 +428,9 @@
     let minAdTimerSeconds = 15;
     let coinRewardPerAd = 10;
     let userStats = JSON.parse(localStorage.getItem("user_ad_state_" + tgUser.id) || "{}");
+    let currentCoins = 0;
+    let currentTotalAds = 0;
 
-    // থিম টগল
     let isDarkMode = localStorage.getItem("app_dark_mode") === "true";
     function applyTheme() {
       const themeIconEl = document.getElementById("themeIcon");
@@ -489,56 +474,69 @@
       document.getElementById("generalPopup").style.display = "none";
     }
 
-    // Realtime Database থেকে সেটিংস লোড
-    rtdb.ref("settings/config").on("value", snapshot => {
-      if (snapshot.exists()) {
-        const d = snapshot.val();
-        minAdTimerSeconds = Number(d.timerSeconds) || 15;
-        coinRewardPerAd = Number(d.coinReward) || 10;
-        const botName = d.botName || "Bot Market BD";
-        document.getElementById("botNameDisplay").innerText = botName;
-        document.getElementById("pageTitle").innerText = botName;
-        document.getElementById("earnCoinRewardText").innerText = coinRewardPerAd;
-      }
-    });
+    // লাইভ REST API হ্যান্ডলার
+    async function loadData() {
+      try {
+        // সেটিংস লোড
+        const setRes = await fetch(`${DB_BASE_URL}/settings/config.json`);
+        const setD = await setRes.json();
+        if (setD) {
+          minAdTimerSeconds = Number(setD.timerSeconds) || 15;
+          coinRewardPerAd = Number(setD.coinReward) || 10;
+          const botName = setD.botName || "Bot Market BD";
+          document.getElementById("botNameDisplay").innerText = botName;
+          document.getElementById("pageTitle").innerText = botName;
+          document.getElementById("earnCoinRewardText").innerText = coinRewardPerAd;
+        }
 
-    // Realtime Database ইউজার ব্যালেন্স সিঙ্ক
-    const userRef = rtdb.ref("users/" + tgUser.id);
-    userRef.on("value", snapshot => {
-      let coins = 0, totalAds = 0;
-      if (snapshot.exists()) {
-        const d = snapshot.val();
-        coins = d.coins || 0;
-        totalAds = d.totalAdsWatched || 0;
-      } else {
-        userRef.update({
-          name: displayName,
-          username: tgUser.username || "",
-          coins: 0,
-          totalAdsWatched: 0
-        });
-      }
-      document.getElementById("topCoinsDisplay").innerText = coins;
-      document.getElementById("profileCoinsDisplay").innerText = coins + ".00";
-      document.getElementById("profileAdsDisplay").innerText = totalAds + " টি";
-    });
+        // ইউজার ব্যালেন্স লোড
+        const userRes = await fetch(`${DB_BASE_URL}/users/${tgUser.id}.json`);
+        const userD = await userRes.json();
+        if (userD) {
+          currentCoins = userD.coins || 0;
+          currentTotalAds = userD.totalAdsWatched || 0;
+        } else {
+          // ইউজার রেজিস্টার
+          await fetch(`${DB_BASE_URL}/users/${tgUser.id}.json`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              name: displayName,
+              username: tgUser.username || "",
+              coins: 0,
+              totalAdsWatched: 0
+            })
+          });
+          currentCoins = 0;
+          currentTotalAds = 0;
+        }
+        document.getElementById("topCoinsDisplay").innerText = currentCoins;
+        document.getElementById("profileCoinsDisplay").innerText = currentCoins + ".00";
+        document.getElementById("profileAdsDisplay").innerText = currentTotalAds + " টি";
 
-    // Realtime Database থেকে পোস্টসমূহ লাইভ পড়া
-    let allCurrentPosts = [];
-    rtdb.ref("posts").on("value", snapshot => {
-      allCurrentPosts = [];
-      if (snapshot.exists()) {
-        snapshot.forEach(child => {
-          allCurrentPosts.push({ id: child.key, ...child.val() });
-        });
-      }
-      allCurrentPosts.sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
-      renderPosts();
-    });
+        // পোস্টস লোড
+        const postRes = await fetch(`${DB_BASE_URL}/posts.json`);
+        const postD = await postRes.json();
+        const postList = [];
+        if (postD) {
+          for (let k in postD) {
+            postList.push({ id: k, ...postD[k] });
+          }
+        }
+        postList.sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+        renderPosts(postList);
 
-    function renderPosts() {
+      } catch (e) {
+        console.error("User Data fetch error", e);
+      }
+    }
+
+    loadData();
+    setInterval(loadData, 8000); // ৮ সেকেন্ড পরপর স্বয়ংক্রিয় লাইভ সিঙ্ক
+
+    function renderPosts(posts) {
       const container = document.getElementById("postsContainer");
-      if (allCurrentPosts.length === 0) {
+      if (posts.length === 0) {
         container.innerHTML = `<div style="text-align: center; padding: 50px 20px; color: var(--text-muted); font-weight: 700;">এখনো কোনো ভিডিও পোস্ট নেই!</div>`;
         return;
       }
@@ -546,7 +544,7 @@
       const now = Date.now();
       const TWENTY_FOUR_HOURS = 24 * 60 * 60 * 1000;
 
-      container.innerHTML = allCurrentPosts.map(post => {
+      container.innerHTML = posts.map(post => {
         let postState = userStats[post.id] || { count: 0, unlockedAt: null };
 
         let isUnlocked = false;
@@ -609,8 +607,12 @@
         let postState = userStats[postId] || { count: 0, unlockedAt: null };
         postState.count = (postState.count || 0) + 1;
 
-        // ব্যালেন্স আপডেট Realtime DB
-        userRef.child("totalAdsWatched").transaction(current => (current || 0) + 1);
+        currentTotalAds += 1;
+        fetch(`${DB_BASE_URL}/users/${tgUser.id}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ totalAdsWatched: currentTotalAds })
+        });
 
         if (postState.count >= required) {
           postState.unlockedAt = Date.now();
@@ -621,7 +623,7 @@
 
         userStats[postId] = postState;
         localStorage.setItem("user_ad_state_" + tgUser.id, JSON.stringify(userStats));
-        renderPosts();
+        loadData();
       }).catch(err => {
         openPopup("error", "বিজ্ঞাপন বাতিল!", "বিজ্ঞাপনটি সম্পন্ন হয়নি বা কেটে দেওয়া হয়েছে।");
       });
@@ -641,10 +643,17 @@
           return;
         }
 
-        userRef.child("coins").transaction(c => (c || 0) + coinRewardPerAd);
-        userRef.child("totalAdsWatched").transaction(a => (a || 0) + 1);
+        currentCoins += coinRewardPerAd;
+        currentTotalAds += 1;
+
+        fetch(`${DB_BASE_URL}/users/${tgUser.id}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ coins: currentCoins, totalAdsWatched: currentTotalAds })
+        });
 
         openPopup("coin", "রিওয়ার্ড যুক্ত হয়েছে!", `আপনার ব্যালেন্সে +${coinRewardPerAd} টাকা সফলভাবে যোগ করা হয়েছে।`);
+        loadData();
       }).catch(() => {
         openPopup("error", "বিজ্ঞাপন ত্রুটি", "বিজ্ঞাপন বন্ধ হয়েছে!");
       });
