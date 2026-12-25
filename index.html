@@ -8,8 +8,8 @@
   <!-- Telegram WebApp SDK -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
-  <!-- Monetag SDK -->
-  <script src="//libtl.com/sdk.js" data-zone="12565055" data-sdk="show_12565055"></script>
+  <!-- নতুন Monetag SDK (Zone: 12565055) -->
+  <script src='//libtl.com/sdk.js' data-zone='12565055' data-sdk='show_12565055'></script>
 
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&family=Hind+Siliguri:wght@500;600;700;800&display=swap');
@@ -35,6 +35,10 @@
       --metric-bg: #f8fafc;
       --popup-bg: #ffffff;
       --shape-fill: rgba(2, 132, 199, 0.1);
+      --active-tab-bg: linear-gradient(180deg, rgba(2, 132, 199, 0.14) 0%, rgba(2, 132, 199, 0.04) 100%);
+      --active-tab-border: #0284c7;
+      --active-tab-text: #0284c7;
+      --active-tab-shadow: 0 6px 18px rgba(2, 132, 199, 0.2);
     }
 
     body.dark-theme {
@@ -51,6 +55,10 @@
       --metric-bg: rgba(7, 15, 30, 0.65);
       --popup-bg: #0e1b33;
       --shape-fill: rgba(56, 189, 248, 0.12);
+      --active-tab-bg: linear-gradient(180deg, rgba(56, 189, 248, 0.2) 0%, rgba(2, 132, 199, 0.05) 100%);
+      --active-tab-border: #38bdf8;
+      --active-tab-text: #38bdf8;
+      --active-tab-shadow: 0 6px 20px rgba(56, 189, 248, 0.25);
     }
 
     * {
@@ -251,9 +259,7 @@
     }
     .metric-icon-square svg { width: 22px; height: 22px; stroke: currentColor; }
 
-    /* ========================================================
-       ১০০% পারফেক্ট ও ফিক্সড ডক বটম মেনু (কোনো শিফট বা বিকৃতি হবে না)
-       ======================================================== */
+    /* ডক বটম মেনু */
     .bottom-fixed-dock {
       position: fixed;
       bottom: 14px;
@@ -278,7 +284,6 @@
       position: relative;
     }
     
-    /* প্রতিটি বাটন সবসময় ঠিক ১/৩ ভাগ জায়গা নিয়ে স্থির থাকবে */
     .dock-tab {
       flex: 1 1 0;
       width: 0;
@@ -295,7 +300,6 @@
       padding: 0;
     }
 
-    /* আইকনের অভ্যন্তরীণ কন্টেইনার */
     .tab-icon-box {
       width: 38px;
       height: 38px;
@@ -321,7 +325,7 @@
       margin-top: 2px;
     }
 
-    /* যে পেজেই যাবেন, সেই বাটনের আইকনটি উপরে উঠে ৩ডি বলে রূপ নেবে (মেনু না চেপে) */
+    /* ৩ডি এলিভেটেড বাটন */
     .dock-tab.active .tab-icon-box {
       transform: translateY(-16px);
       width: 52px;
@@ -404,7 +408,7 @@
     </div>
   </header>
 
-  <!-- ১. হোম পেজ (ভিডিও পোস্টসমূহ) -->
+  <!-- ১. হোম পেজ -->
   <main id="homePage" class="page-section active">
     <div id="postsContainer">
       <div style="text-align: center; padding: 50px 20px; color: var(--text-muted); font-weight: 700;">
@@ -481,10 +485,9 @@
     </div>
   </section>
 
-  <!-- ১০০% ব্যালান্সড ডক বটম মেনু (কোনো সাইড শিফট হবে না) -->
+  <!-- ডক বটম মেনু -->
   <div class="bottom-fixed-dock">
     <nav class="glossy-dock-bar">
-      <!-- বামে: আর্ন বাটন -->
       <button class="dock-tab" id="nav-earn" onclick="switchDynamicTab('earn')">
         <div class="tab-icon-box">
           <svg viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
@@ -492,7 +495,6 @@
         <span class="tab-label-text">Earn</span>
       </button>
 
-      <!-- মাঝে: হোম বাটন (ডিফল্ট অ্যাক্টিভ) -->
       <button class="dock-tab active" id="nav-home" onclick="switchDynamicTab('home')">
         <div class="tab-icon-box">
           <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
@@ -500,7 +502,6 @@
         <span class="tab-label-text">Home</span>
       </button>
 
-      <!-- ডানে: প্রোফাইল বাটন -->
       <button class="dock-tab" id="nav-profile" onclick="switchDynamicTab('profile')">
         <div class="tab-icon-box">
           <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -551,7 +552,9 @@
     let userStats = JSON.parse(localStorage.getItem("user_ad_state_" + tgUser.id) || "{}");
     let currentCoins = 0;
     let currentTotalAds = 0;
+    let allCurrentPosts = [];
 
+    // ডার্ক মোড
     let isDarkMode = localStorage.getItem("app_dark_mode") === "true";
     function applyTheme() {
       const themeIconEl = document.getElementById("themeIcon");
@@ -595,6 +598,7 @@
       document.getElementById("generalPopup").style.display = "none";
     }
 
+    // লাইভ REST API হ্যান্ডলার
     async function loadData() {
       try {
         const setRes = await fetch(`${DB_BASE_URL}/settings/config.json`);
@@ -633,14 +637,14 @@
 
         const postRes = await fetch(`${DB_BASE_URL}/posts.json`);
         const postD = await postRes.json();
-        const postList = [];
+        allCurrentPosts = [];
         if (postD) {
           for (let k in postD) {
-            postList.push({ id: k, ...postD[k] });
+            allCurrentPosts.push({ id: k, ...postD[k] });
           }
         }
-        postList.sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
-        renderPosts(postList);
+        allCurrentPosts.sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+        renderPosts(allCurrentPosts);
 
       } catch (e) {
         console.error("Data load error", e);
@@ -734,12 +738,14 @@
       }).join('');
     }
 
+    // টাকা দিয়ে সরাসরি আনলক
     async function unlockWithTk(postId, price) {
       if (currentCoins < price) {
         openPopup("warning", "অপর্যাপ্ত ব্যালেন্স!", `আপনার ব্যালেন্সে পর্যাপ্ত টাকা নেই। প্রয়োজন: ${price} টাকা। এডস দেখে ব্যালেন্স বাড়ান অথবা এডস দেখে আনলক করুন।`);
         return;
       }
 
+      const postObj = allCurrentPosts.find(p => p.id === postId) || {};
       currentCoins -= price;
       document.getElementById("topCoinsDisplay").innerText = currentCoins;
       document.getElementById("profileCoinsDisplay").innerText = currentCoins + ".00";
@@ -755,6 +761,18 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ coins: currentCoins })
         });
+
+        await fetch(`${DB_BASE_URL}/users/${tgUser.id}/unlockedPosts/${postId}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: postObj.title || "ভিডিও কন্টেন্ট",
+            unlockedAt: Date.now(),
+            method: "tk",
+            cost: price
+          })
+        });
+
         openPopup("unlock", "ভিডিও আনলক সফল!", `${price} টাকা কেটে নেওয়া হয়েছে। ভিডিওটি আগামী ২৪ ঘণ্টার জন্য আনলক থাকবে!`);
         loadData();
       } catch (err) {
@@ -762,14 +780,17 @@
       }
     }
 
+    // নতুন SDK (12565055) কল ও টাইমার
     function handleAdClick(postId, required) {
-      if (typeof window.show_12556368 !== 'function') {
+      if (typeof window.show_12565055 !== 'function') {
         openPopup("warning", "বিজ্ঞাপন প্রস্তুত হচ্ছে", "দয়া করে ২ সেকেন্ড পর আবার চাপ দিন।");
         return;
       }
 
+      const postObj = allCurrentPosts.find(p => p.id === postId) || {};
       const startTimestamp = Date.now();
-      window.show_12556368().then(() => {
+
+      window.show_12565055().then(() => {
         const elapsed = (Date.now() - startTimestamp) / 1000;
         if (elapsed < minAdTimerSeconds) {
           openPopup("warning", "বিজ্ঞাপন অসম্পূর্ণ!", `আপনাকে কমপক্ষে ${minAdTimerSeconds} সেকেন্ড বিজ্ঞাপনটি দেখতে হবে।`);
@@ -788,6 +809,17 @@
 
         if (postState.count >= required) {
           postState.unlockedAt = Date.now();
+
+          fetch(`${DB_BASE_URL}/users/${tgUser.id}/unlockedPosts/${postId}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              title: postObj.title || "ভিডিও কন্টেন্ট",
+              unlockedAt: Date.now(),
+              method: "ads"
+            })
+          });
+
           openPopup("unlock", "ভিডিও আনলক হয়েছে!", "ভিডিওটি আগামী ২৪ ঘণ্টার জন্য আনলক থাকবে। উপভোগ করুন!");
         } else {
           openPopup("success", "এড দেখা সম্পন্ন হয়েছে!", `আর মাত্র ${required - postState.count}টি এড দেখলে ভিডিওটি আনলক হবে।`);
@@ -801,14 +833,15 @@
       });
     }
 
+    // নতুন SDK (12565055) দিয়ে আর্ন
     function watchAdForCoins() {
-      if (typeof window.show_12556368 !== 'function') {
+      if (typeof window.show_12565055 !== 'function') {
         openPopup("warning", "অপেক্ষা করুন", "বিজ্ঞাপন লোড হচ্ছে...");
         return;
       }
 
       const startTimestamp = Date.now();
-      window.show_12556368().then(() => {
+      window.show_12565055().then(() => {
         const elapsed = (Date.now() - startTimestamp) / 1000;
         if (elapsed < minAdTimerSeconds) {
           openPopup("warning", "অসম্পূর্ণ এডস", `কমপক্ষে ${minAdTimerSeconds} সেকেন্ড দেখতে হবে!`);
@@ -831,7 +864,7 @@
       });
     }
 
-    // ১০০% পারফেক্ট ও শিফট-মুক্ত ডাইনামিক ৩ডি ট্যাব সুইচ
+    // শিফট-মুক্ত ডাইনামিক ৩ডি ট্যাব সুইচ
     function switchDynamicTab(targetTab) {
       document.querySelectorAll(".page-section").forEach(p => p.classList.remove("active"));
       document.querySelectorAll(".dock-tab").forEach(t => t.classList.remove("active"));
